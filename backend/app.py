@@ -1,0 +1,30 @@
+from flask import Flask
+from backend import config
+from backend.db import close_db
+from backend.errors import register_error_handlers
+from backend.routes import api_bp
+
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(config)
+
+    if not app.config.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY is missing!")
+    app.teardown_appcontext(close_db)
+    register_error_handlers(app)
+    app.register_blueprint(api_bp)
+    return app
+
+
+if __name__ == "__main__":
+    app = create_app()
+    print(
+        f"Starting Booking System | "
+        f"Database: {config.DB_NAME} | "
+        f"Environment: {config.APP_ENV}"
+    )
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        threaded=True
+    )

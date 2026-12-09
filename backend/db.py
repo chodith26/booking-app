@@ -1,4 +1,4 @@
-
+from flask import g
 import pg8000.dbapi
 from backend.config import (
     DB_HOST,
@@ -17,6 +17,18 @@ def connect():
         database=DB_NAME
     )
     return conn
+
+def get_db():
+    if "db" not in g:
+        g.db = connect()
+
+    return g.db
+
+def close_db(error=None):
+    db = g.pop("db", None)
+
+    if db is not None:
+        db.close()
 
 def fetch_all(conn, sql, params=()):
     cur = conn.cursor()
@@ -53,3 +65,4 @@ def execute(conn, sql, params=()):
         return cur.rowcount
     finally:
         cur.close()
+
