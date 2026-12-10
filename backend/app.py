@@ -3,6 +3,7 @@ from backend import config
 from backend.db import close_db
 from backend.errors import register_error_handlers
 from backend.routes import api_bp
+from backend.auth import bp
 
 def create_app():
     app = Flask(__name__)
@@ -13,6 +14,7 @@ def create_app():
     app.teardown_appcontext(close_db)
     register_error_handlers(app)
     app.register_blueprint(api_bp)
+    app.register_blueprint(bp)
     return app
 
 
