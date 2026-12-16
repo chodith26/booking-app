@@ -5,6 +5,7 @@ from backend.errors import register_error_handlers
 from backend.routes import api_bp
 from backend.auth import bp
 from backend.resources import resources_bp
+from backend.bookings import bookings_bp
 
 def create_app():
     app = Flask(__name__)
@@ -17,6 +18,7 @@ def create_app():
     app.register_blueprint(api_bp)
     app.register_blueprint(bp)
     app.register_blueprint(resources_bp)
+    app.register_blueprint(bookings_bp)
     return app
 
 
