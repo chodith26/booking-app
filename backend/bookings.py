@@ -5,6 +5,8 @@ from backend.errors import ApiError
 from datetime import datetime
 from backend.timeutils import IST, parse_iso
 from backend.rules import validate_booking
+import os
+import time
 
 bookings_bp = Blueprint(
     "bookings_bp",
@@ -144,6 +146,13 @@ def bookings():
             "slot_taken",
             "This resource is already booked for the requested time.",
         )
+
+    # 12.5 Introduce a test-only delay to reproduce race conditions
+    if os.getenv("APP_ENV") == "test":
+        delay_ms = int(os.getenv("RACE_DELAY_MS", "0"))
+
+        if delay_ms > 0:
+            time.sleep(delay_ms / 1000)
 
     # 13. Insert the booking
     booking = fetch_one(
