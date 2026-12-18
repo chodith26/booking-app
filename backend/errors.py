@@ -1,6 +1,4 @@
-
-from flask import jsonify
-
+from flask import jsonify, g
 
 class ApiError(Exception):
     def __init__(self, status, code, message):
@@ -14,6 +12,10 @@ def register_error_handlers(app):
     # Handle our custom application errors
     @app.errorhandler(ApiError)
     def handle_api_error(error):
+        conn = g.get("db")
+
+        if conn is not None:
+            conn.rollback()
         response = jsonify({
             "error": {
                 "code": error.code,
@@ -46,6 +48,11 @@ def register_error_handlers(app):
     # Handle 500 - Internal server error
     @app.errorhandler(500)
     def handle_internal_error(error):
+        conn = g.get("db")
+
+        if conn is not None:
+            conn.rollback()
+
         return jsonify({
             "error": {
                 "code": "INTERNAL_SERVER_ERROR",

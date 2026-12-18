@@ -59,15 +59,36 @@ def bookings():
     # 3. Get database connection
     conn = get_db()
 
-    # 4. Fetch the requested active resource
-    resource = fetch_one(
+    # 3.5 Lock the user
+    lock = fetch_one(
         conn,
         """
+        SELECT id
+        FROM users
+        WHERE id = %s
+        FOR UPDATE;
+        """,
+        (g.user["id"],)
+    )
+
+    # Decide whether to disable resource locking
+    disable_resource_lock = (
+        os.getenv("APP_ENV") == "test"
+        and os.getenv("DISABLE_ROW_LOCK") == "1"
+    )
+
+    # Build resource query conditionally
+    sql = """
         SELECT id, name, opens_at, closes_at
         FROM resources
         WHERE id = %s
-        AND is_active = TRUE;
-        """,
+        AND is_active = TRUE
+    """ + ("" if disable_resource_lock else "FOR UPDATE")
+
+    # 4. Fetch the requested active resource
+    resource = fetch_one(
+        conn,
+        sql,
         (resource_id,)
     )
 
@@ -153,7 +174,6 @@ def bookings():
 
         if delay_ms > 0:
             time.sleep(delay_ms / 1000)
-
     # 13. Insert the booking
     booking = fetch_one(
         conn,
