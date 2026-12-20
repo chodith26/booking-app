@@ -6,6 +6,7 @@ from backend.routes import api_bp
 from backend.auth import bp
 from backend.resources import resources_bp
 from backend.bookings import bookings_bp
+from backend.admin import admin_bp
 import os
 
 def create_app():
@@ -18,6 +19,7 @@ def create_app():
     register_error_handlers(app)
     app.register_blueprint(api_bp)
     app.register_blueprint(bp)
+    app.register_blueprint(admin_bp)
     app.register_blueprint(resources_bp)
     app.register_blueprint(bookings_bp)
     return app
