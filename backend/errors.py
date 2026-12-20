@@ -1,10 +1,11 @@
 from flask import jsonify, g
 
 class ApiError(Exception):
-    def __init__(self, status, code, message):
+    def __init__(self, status, code, message, detected_by = None):
         self.status = status
         self.code = code
         self.message = message
+        self.detected_by = detected_by
 
 
 def register_error_handlers(app):
@@ -16,14 +17,25 @@ def register_error_handlers(app):
 
         if conn is not None:
             conn.rollback()
+
+        # Step 1: Create the basic error response
+        error_data = {
+            "code": error.code,
+            "message": error.message
+        }
+
+        # Step 2: Add detected_by only when it has a value
+        if error.detected_by is not None:
+            error_data["detected_by"] = error.detected_by
+
+        # Step 3: Convert the dictionary into JSON
         response = jsonify({
-            "error": {
-                "code": error.code,
-                "message": error.message
-            }
+            "error": error_data
         })
 
+        # Step 4: Return the response with its HTTP status
         return response, error.status
+
 
     # Handle 404 - Route not found
     @app.errorhandler(404)

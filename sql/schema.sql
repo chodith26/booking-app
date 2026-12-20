@@ -1,10 +1,17 @@
 
+
+
+
+
+
 -- ============================================
 -- BOOKING SYSTEM DATABASE SCHEMA
 -- Database: booking_dev
 -- ============================================
 
+
 -- 1. Enable btree_gist extension
+
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 
@@ -73,11 +80,18 @@ CREATE TABLE bookings (
 );
 
 
+-- 6. Prevent overlapping confirmed bookings
+-- for the same resource
+
+ALTER TABLE bookings
+ADD CONSTRAINT bookings_no_overlap
+EXCLUDE USING gist (
+    resource_id WITH =,
+    tstzrange(starts_at, ends_at, '[)') WITH &&
+)
+WHERE (status = 'confirmed');
+
+
 -- ============================================
 -- END OF SCHEMA
 -- ============================================
-
--- NOTE:
--- No exclusion constraint yet.
--- We will implement it later when testing
--- concurrent bookings.
