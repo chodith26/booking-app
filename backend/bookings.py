@@ -1,6 +1,6 @@
 from flask import Blueprint, request, g
 from backend.auth import login_required
-from backend.db import get_db, fetch_one
+from backend.db import get_db, fetch_one, fetch_all
 from backend.errors import ApiError
 from datetime import datetime
 from backend.timeutils import IST, parse_iso
@@ -234,3 +234,140 @@ def bookings():
             "status": booking["status"]
         }
     }, 201
+
+
+@bookings_bp.route("/mine", methods=["GET"])
+@login_required
+def bookings_mine():
+    conn = get_db()
+
+    # Get the current time in IST
+    current_time = datetime.now(tz=IST)
+
+    # Fetch all bookings belonging to the logged-in user
+    mine = fetch_all(
+        conn,
+        """
+        SELECT
+            b.id,
+            b.user_id,
+            b.resource_id,
+            r.name AS resource_name,
+            b.starts_at,
+            b.ends_at,
+            b.status,
+            b.created_at
+        FROM bookings AS b
+        JOIN resources AS r
+            ON b.resource_id = r.id
+        WHERE b.user_id = %s
+        ORDER BY b.created_at DESC;
+        """,
+        (g.user["id"],)
+    )
+
+    # Calculate whether each booking can be cancelled
+    for booking in mine:
+        can_cancel = (
+            booking["status"] == "confirmed"
+            and booking["starts_at"] > current_time
+        )
+
+        booking["can_cancel"] = can_cancel
+
+    # Return all bookings belonging to the logged-in user
+    return {
+        "bookings": mine
+    }, 200
+
+
+@bookings_bp.route("/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+def cancel_booking(booking_id):
+    conn = get_db()
+    current_time = datetime.now(tz=IST)
+    
+    # Attempt to cancel the booking only if all conditions match
+    cancelled = fetch_one(
+        conn,
+        """
+        UPDATE bookings
+        SET
+            status = 'cancelled',
+            cancelled_at = %s
+        WHERE
+            id = %s
+            AND user_id = %s
+            AND status = 'confirmed'
+            AND starts_at > %s
+        RETURNING id, user_id, resource_id, starts_at,
+                  ends_at, status, cancelled_at;
+        """,
+        (
+            current_time,
+            booking_id,
+            g.user["id"],
+            current_time
+        )
+    )
+
+    # If the UPDATE succeeded
+    if cancelled is not None:
+        conn.commit()
+
+        return {
+            "message": "Booking cancelled successfully.",
+            "booking": {
+                "id": cancelled["id"],
+                "resource_id": cancelled["resource_id"],
+                "starts_at": cancelled["starts_at"].isoformat(),
+                "ends_at": cancelled["ends_at"].isoformat(),
+                "status": cancelled["status"],
+                "cancelled_at": cancelled["cancelled_at"].isoformat()
+            }
+        }, 200
+
+    # If nothing was updated, find out why
+    existing = fetch_one(
+        conn,
+        """
+        SELECT id, user_id, status, starts_at
+        FROM bookings
+        WHERE id = %s;
+        """,
+        (booking_id,)
+    )
+
+    if existing is None:
+        raise ApiError(
+            404,
+            "booking_not_found",
+            "Booking not found."
+        )
+
+    if existing["user_id"] != g.user["id"]:
+        raise ApiError(
+            403,
+            "forbidden",
+            "You are not allowed to cancel this booking."
+        )
+
+    if existing["status"] == "cancelled":
+        raise ApiError(
+            409,
+            "already_cancelled",
+            "This booking has already been cancelled."
+        )
+
+    if existing["starts_at"] <= current_time:
+        raise ApiError(
+            409,
+            "already_started",
+            "This booking has already started."
+        )
+
+    raise ApiError(
+        409,
+        "booking_not_cancellable",
+        "This booking cannot be cancelled."
+    )
