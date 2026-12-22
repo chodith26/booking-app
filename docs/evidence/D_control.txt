@@ -1,0 +1,39 @@
+test_only_one_user_can_book_same_slot (tests.test_concurrency.TestBookingConcurrency.test_only_one_user_can_book_same_slot) ... FAIL
+
+======================================================================
+FAIL: test_only_one_user_can_book_same_slot (tests.test_concurrency.TestBookingConcurrency.test_only_one_user_can_book_same_slot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\dev\booking-app\tests\test_concurrency.py", line 179, in test_only_one_user_can_book_same_slot
+    self.assertEqual(status_counts, {201: 1, 409: 14})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {201: 14, 409: 1} != {201: 1, 409: 14}
+- {201: 14, 409: 1}
+?        -
+
++ {201: 1, 409: 14}
+?                +
+
+
+----------------------------------------------------------------------
+Ran 1 test in 9.330s
+
+FAILED (failures=1)
+
+HTTP status counts: {201: 14, 409: 1}
+Conflict detection counts: {'unknown': 1}
+Number of successful bookings: 14
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200
+Winner booking cancelled: 200

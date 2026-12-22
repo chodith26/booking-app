@@ -1,0 +1,11 @@
+test_only_one_user_can_book_same_slot (tests.test_concurrency.TestBookingConcurrency.test_only_one_user_can_book_same_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.371s
+
+OK
+
+HTTP status counts: {409: 14, 201: 1}
+Conflict detection counts: {'constraint': 14}
+Number of successful bookings: 1
+Winner booking cancelled: 200
