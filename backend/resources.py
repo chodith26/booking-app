@@ -12,7 +12,7 @@ resources_bp = Blueprint(
 )
 
 
-@resources_bp.route("/", methods=["GET"])
+@resources_bp.route("", methods=["GET"])
 @login_required
 def resources():
 
@@ -60,7 +60,7 @@ def get_resource(resource_id):
     if resource is None:
         raise ApiError(
             404,
-            "RESOURCE_NOT_FOUND",
+            "resource_not_found",
             "Resource not found."
         )
 
@@ -80,7 +80,7 @@ def validate_availability_date():
     if not date_av:
         raise ApiError(
             400,
-            "INVALID_DATE",
+            "invalid_date",
             "Date is required."
         )
 
@@ -94,7 +94,7 @@ def validate_availability_date():
     except ValueError:
         raise ApiError(
             400,
-            "INVALID_DATE",
+            "invalid_date",
             "Invalid date. Use YYYY-MM-DD format."
         )
 
@@ -108,7 +108,7 @@ def validate_availability_date():
     if not today <= par_date <= max_date:
         raise ApiError(
             400,
-            "DATE_OUT_OF_RANGE",
+            "date_out_of_range",
             "Bookings are allowed only from today through the next 14 days."
         )
 
@@ -211,7 +211,7 @@ def availability(resource_id):
     if resource is None:
         raise ApiError(
             404,
-            "RESOURCE_NOT_FOUND",
+            "resource_not_found",
             "Resource not found."
         )
 
@@ -240,16 +240,13 @@ def availability(resource_id):
 
     # Step 7: Return response
     return {
-        "resource": {
-            "id": resource["id"],
-            "name": resource["name"]
-        },
+        "resource_id": resource["id"],
         "date": selected_date.isoformat(),
         "slots": [
             {
-                "starts_at": slot["starts_at"].isoformat(),
-                "ends_at": slot["ends_at"].isoformat(),
-                "status": slot["status"],
+                "start": slot["starts_at"].isoformat(),
+                "end": slot["ends_at"].isoformat(),
+                "state": slot["status"],
                 "mine": slot["mine"]
             }
             for slot in slots

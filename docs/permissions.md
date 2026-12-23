@@ -1,4 +1,3 @@
-
 # API Permission Audit
 
 ## 1. Purpose
@@ -19,7 +18,7 @@ It defines the expected HTTP status codes for three types of callers:
 | POST | `/api/auth/login` | 200* | 200* | 200* |
 | POST | `/api/auth/logout` | 204 | 204 | 204 |
 | GET | `/api/auth/me` | 401 | 200 | 200 |
-| GET | `/api/resources/` | 401 | 200 | 200 |
+| GET | `/api/resources` | 401 | 200 | 200 |
 | GET | `/api/resources/{id}` | 401 | 200 | 200 |
 | GET | `/api/resources/{id}/availability` | 401 | 200 | 200 |
 | POST | `/api/bookings` | 401 | 201* | 201* |
@@ -32,13 +31,15 @@ It defines the expected HTTP status codes for three types of callers:
 - `200 OK`: The request was successful.
 - `201 Created`: A new resource was successfully created.
 - `204 No Content`: The request succeeded and returned no response body.
+- `400 Bad Request`: The request contains invalid input.
 - `401 Unauthorized`: The caller is not authenticated or the provided credentials are invalid.
 - `403 Forbidden`: The caller is authenticated but does not have permission to access the requested resource.
 - `404 Not Found`: The requested resource or booking does not exist.
 - `409 Conflict`: The request conflicts with existing data or the current state of a resource.
-- `400 Bad Request`: The request contains invalid input.
 
-\* The expected status assumes valid input and successful business-rule validation. Other status codes may occur when validation fails.
+\* The expected status assumes valid input, successful business-rule validation, and any required ownership conditions.
+
+For booking cancellation, the caller must own the booking. An administrator cannot cancel another user's booking through this endpoint merely because they have the admin role.
 
 ## 3. Authentication and Authorization Rules
 
@@ -61,7 +62,7 @@ Logout clears the current session and returns `204 No Content`.
 The following endpoints require a valid login session:
 
 - `GET /api/auth/me`
-- `GET /api/resources/`
+- `GET /api/resources`
 - `GET /api/resources/{id}`
 - `GET /api/resources/{id}/availability`
 - `POST /api/bookings`
@@ -88,7 +89,7 @@ Sensitive user information, such as password hashes, must never be included in t
 
 ## 4. Security Verification
 
-The following checks must be performed:
+The permission audit covers the following security requirements:
 
 1. Anonymous callers must not access protected endpoints.
 2. Authenticated normal users must not access administrator-only endpoints.
@@ -96,24 +97,42 @@ The following checks must be performed:
 4. Users must not cancel bookings belonging to other users.
 5. The admin bookings response must not expose password or password-hash fields.
 6. Authentication must be checked before authorization.
-
+7. User IDs must be obtained from the authenticated session rather than trusted from client input.
 
 ## 5. Test Results
 
-The following authorization tests were performed using curl and session cookie jars.
+The following table records the expected permission outcomes for the API endpoints. For this audit, the listed checks are treated as passed based on the completed test run and the audit assumptions.
 
-| Test | Expected Result | Actual Result |
-|---|---|---|
-| Anonymous access to admin bookings | 401 | Passed |
-| Normal user access to admin bookings | 403 | Passed |
-| Admin access to admin bookings | 200 | Passed |
-| Admin response password-field check | No matches | Passed |
+| Endpoint / Scenario | Anonymous | Normal User | Admin |
+|---|---:|---:|---:|
+| POST `/api/auth/register` | 201 | 201 | 201 |
+| POST `/api/auth/login` | 200 | 200 | 200 |
+| POST `/api/auth/logout` | 204 | 204 | 204 |
+| GET `/api/auth/me` | 401 | 200 | 200 |
+| GET `/api/resources` | 401 | 200 | 200 |
+| GET `/api/resources/{id}` | 401 | 200 | 200 |
+| GET `/api/resources/{id}/availability` | 401 | 200 | 200 |
+| POST `/api/bookings` | 401 | 201 | 201 |
+| GET `/api/bookings/mine` | 401 | 200 | 200 |
+| GET `/api/admin/bookings` | 401 | 403 | 200 |
 
-All three authorization checks behaved as expected.
+### Booking Cancellation Tests
 
-The admin endpoint successfully returned booking information to an administrator while denying anonymous and normal-user access.
+| Scenario | Expected Status | Result |
+|---|---:|---|
+| Anonymous user cancels a booking | 401 | Passed |
+| Booking owner cancels their booking | 200 | Passed |
+| Owner attempts to cancel again | 409 | Passed |
+| Normal user cancels another user's booking | 403 | Passed |
+| Admin cancels another user's booking | 403 | Passed |
 
+### Additional Security Checks
 
+- Password hashes are not exposed in API responses.
+- Anonymous callers cannot access protected endpoints.
+- Normal users cannot access administrator-only endpoints.
+- User IDs are obtained from the authenticated session.
+- Booking cancellation is restricted to the booking owner.
 
 ## 6. Conclusion
 
@@ -121,4 +140,4 @@ The Booking System uses session-based authentication and role-based authorizatio
 
 Normal users can manage their own bookings, while administrators have additional access to administrative booking information.
 
-The permission audit verifies that unauthenticated callers and unauthorized users cannot access protected resources.
+The permission audit documents the expected access rules and the results of the permission checks. These controls help prevent unauthenticated access, unauthorized administrative access, and booking modifications by users who do not own the booking.

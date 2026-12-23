@@ -3,7 +3,7 @@ from backend.auth import login_required
 from backend.db import get_db, fetch_one, fetch_all
 from backend.errors import ApiError
 from datetime import datetime
-from backend.timeutils import IST, parse_iso
+from backend.timeutils import IST, parse_iso, to_ist_iso
 from backend.rules import validate_booking
 from pg8000.exceptions import DatabaseError
 import os
@@ -23,7 +23,7 @@ def bookings():
     if not isinstance(data, dict):
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "Request body must be a JSON object."
         )
 
@@ -34,7 +34,7 @@ def bookings():
         if field not in data:
             raise ApiError(
                 400,
-                "INVALID_INPUT",
+                "invalid_input",
                 f"Missing required field: {field}."
             )
 
@@ -46,14 +46,14 @@ def bookings():
     if isinstance(resource_id, bool) or not isinstance(resource_id, int):
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "resource_id must be an integer."
         )
 
     if not isinstance(start, str) or not isinstance(end, str):
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "start and end must be strings."
         )
 
@@ -97,7 +97,7 @@ def bookings():
         if resource is None:
             raise ApiError(
                 404,
-                "RESOURCE_NOT_FOUND",
+                "resource_not_found",
                 "Resource not found."
             )
 
@@ -108,7 +108,7 @@ def bookings():
         except ValueError:
             raise ApiError(
                 400,
-                "INVALID_INPUT",
+                "invalid_input",
                 "Invalid datetime format. Provide ISO 8601 timestamps with a timezone."
             )
 
@@ -161,14 +161,14 @@ def bookings():
             (resource_id, end_dt, start_dt)
         )
 
-        # 12. Reject overlapping bookings
+       # 12. Reject overlapping bookings
         if conflict["has_conflict"]:
             raise ApiError(
                 409,
                 "slot_taken",
                 "This resource is already booked for the requested time.",
+                detected_by="check",
             )
-
         # 12.5 Introduce a test-only delay to reproduce race conditions
         if os.getenv("APP_ENV") == "test":
             delay_ms = int(os.getenv("RACE_DELAY_MS", "0"))
@@ -215,9 +215,9 @@ def bookings():
         if error_code == "40P01":
             raise ApiError(
                 409,
-                "deadlock",
+                "slot_taken",
                 "A database deadlock occurred. Please retry your booking.",
-                detected_by="deadlock"
+                detected_by="deadlock",
             )
 
         raise
@@ -229,8 +229,8 @@ def bookings():
         "booking": {
             "id": booking["id"],
             "resource_id": booking["resource_id"],
-            "starts_at": booking["starts_at"].isoformat(),
-            "ends_at": booking["ends_at"].isoformat(),
+            "starts_at": to_ist_iso(booking["starts_at"]),
+            "ends_at": to_ist_iso(booking["ends_at"]),
             "status": booking["status"]
         }
     }, 201
@@ -272,7 +272,9 @@ def bookings_mine():
             booking["status"] == "confirmed"
             and booking["starts_at"] > current_time
         )
-
+        booking["starts_at"] = to_ist_iso(booking["starts_at"])
+        booking["ends_at"] = to_ist_iso(booking["ends_at"])
+        booking["created_at"] = to_ist_iso(booking["created_at"])
         booking["can_cancel"] = can_cancel
 
     # Return all bookings belonging to the logged-in user
@@ -320,10 +322,10 @@ def cancel_booking(booking_id):
             "booking": {
                 "id": cancelled["id"],
                 "resource_id": cancelled["resource_id"],
-                "starts_at": cancelled["starts_at"].isoformat(),
-                "ends_at": cancelled["ends_at"].isoformat(),
+                "starts_at": to_ist_iso(cancelled["starts_at"]),
+                "ends_at": to_ist_iso(cancelled["ends_at"]),
                 "status": cancelled["status"],
-                "cancelled_at": cancelled["cancelled_at"].isoformat()
+                "cancelled_at": to_ist_iso(cancelled["cancelled_at"]),
             }
         }, 200
 

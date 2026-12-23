@@ -245,22 +245,19 @@ Successful response: `200 OK`
 
 ```json
 {
-  "resource": {
-    "id": 1,
-    "name": "Main Turf"
-  },
+  "resource_id": 1,
   "date": "2026-12-23",
   "slots": [
     {
-      "starts_at": "2026-12-23T06:00:00+05:30",
-      "ends_at": "2026-12-23T06:30:00+05:30",
-      "status": "free",
+      "start": "2026-12-23T06:00:00+05:30",
+      "end": "2026-12-23T06:30:00+05:30",
+      "state": "free",
       "mine": false
     },
     {
-      "starts_at": "2026-12-23T06:30:00+05:30",
-      "ends_at": "2026-12-23T07:00:00+05:30",
-      "status": "booked",
+      "start": "2026-12-23T06:30:00+05:30",
+      "end": "2026-12-23T07:00:00+05:30",
+      "state": "booked",
       "mine": true
     }
   ]
@@ -269,18 +266,18 @@ Successful response: `200 OK`
 
 Each slot contains:
 
-- `starts_at`: Slot start timestamp.
-- `ends_at`: Slot end timestamp.
-- `status`: `past`, `booked`, or `free`.
+- `start`: Slot start timestamp.
+- `end`: Slot end timestamp.
+- `state`: `past`, `booked`, or `free`.
 - `mine`: Whether the overlapping booking belongs to the current user.
 
 Possible errors:
 
 | Status | Error code | Description |
 |---|---|---|
-| 400 | `INVALID_DATE` | Missing or incorrectly formatted date |
-| 400 | `DATE_OUT_OF_RANGE` | Date is outside the permitted range |
-| 404 | `RESOURCE_NOT_FOUND` | Resource does not exist or is inactive |
+| 400 | `invalid_date` | Missing or incorrectly formatted date |
+| 400 | `date_out_of_range` | Date is outside the permitted range |
+| 404 | `resource_not_found` | Resource does not exist or is inactive |
 
 The requested date must be today or within the next 14 days.
 
@@ -335,9 +332,9 @@ Possible errors:
 
 | Status | Error code | Description |
 |---|---|---|
-| 400 | `INVALID_INPUT` | Invalid or missing request fields |
-| 401 | `UNAUTHORIZED` | Authentication required |
-| 404 | `RESOURCE_NOT_FOUND` | Resource does not exist or is inactive |
+| 400 | `invalid_input` | Invalid or missing request fields |
+| 401 | `unauthorized` | Authentication required |
+| 404 | `resource_not_found` | Resource does not exist or is inactive |
 | 409 | `limit_reached` | Maximum of three upcoming confirmed bookings reached |
 | 409 | `slot_taken` | Requested time overlaps an existing confirmed booking |
 | 409 | `deadlock` | Database deadlock; retry the request |
@@ -547,7 +544,7 @@ Example:
 06:00
 ```
 
-**Response timestamp note:** Availability timestamps are constructed in IST. Booking creation and cancellation serialize database-returned timestamps using `isoformat()`. Booking-list and admin-list endpoints return database datetime values through Flask's JSON serialization. Therefore, timestamp response formatting is not explicitly normalized to `+05:30` by every route.
+**Timestamp handling:** All API datetime fields are returned in ISO 8601 format with the India Standard Time offset (`+05:30`). This applies to availability slots, booking creation, booking cancellation, user booking lists, and admin booking lists.
 
 ## 9. Error Response Format
 

@@ -42,7 +42,7 @@ def register_error_handlers(app):
     def handle_not_found(error):
         return jsonify({
             "error": {
-                "code": "NOT_FOUND",
+                "code": "not_found",
                 "message": "The requested resource was not found."
             }
         }), 404
@@ -52,7 +52,7 @@ def register_error_handlers(app):
     def handle_method_not_allowed(error):
         return jsonify({
             "error": {
-                "code": "METHOD_NOT_ALLOWED",
+                "code": "method_not_allowed",
                 "message": "The HTTP method is not allowed for this resource."
             }
         }), 405
@@ -67,7 +67,7 @@ def register_error_handlers(app):
 
         return jsonify({
             "error": {
-                "code": "INTERNAL_SERVER_ERROR",
+                "code": "internal_server_error",
                 "message": "An unexpected server error occurred."
             }
         }), 500

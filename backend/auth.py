@@ -20,7 +20,7 @@ def login_required(view):
         if user_id is None:
             raise ApiError(
                 401,
-                "UNAUTHORIZED",
+                "unauthorized",
                 "Authentication required."
             )
 
@@ -43,7 +43,7 @@ def login_required(view):
             session.clear()
             raise ApiError(
                 401,
-                "UNAUTHORIZED",
+                "unauthorized",
                 "Authentication required."
             )
 
@@ -67,7 +67,7 @@ def admin_required(view):
         if g.user["role"] != "admin":
             raise ApiError(
                 403,
-                "FORBIDDEN",
+                "forbidden",
                 "Administrator access required."
             )
 
@@ -87,7 +87,7 @@ def register():
     if not isinstance(data, dict):
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "Request body must be a JSON object."
         )
 
@@ -98,38 +98,38 @@ def register():
 
     # 4. Validate name
     if not isinstance(name, str):
-        raise ApiError(400, "INVALID_INPUT", "Name must be a string.")
+        raise ApiError(400, "invalid_input", "Name must be a string.")
 
     name = name.strip()
 
     if not 1 <= len(name) <= 60:
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "Name must contain between 1 and 60 characters."
         )
 
     # 5. Validate email
     if not isinstance(email, str):
-        raise ApiError(400, "INVALID_INPUT", "Email must be a string.")
+        raise ApiError(400, "invalid_input", "Email must be a string.")
 
     email = email.strip().lower()
 
     if not email or "@" not in email:
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "A valid email address is required."
         )
 
     # 6. Validate password
     if not isinstance(password, str):
-        raise ApiError(400, "INVALID_INPUT", "Password must be a string.")
+        raise ApiError(400, "invalid_input", "Password must be a string.")
 
     if not 8 <= len(password) <= 128:
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "Password must contain between 8 and 128 characters."
         )
 
@@ -169,7 +169,7 @@ def register():
         if sqlstate == "23505":
             raise ApiError(
                 409,
-                "EMAIL_TAKEN",
+                "email_taken",
                 "An account with this email already exists."
             )
 
@@ -197,7 +197,7 @@ def login():
     if not isinstance(data, dict):
         raise ApiError(
             400,
-            "INVALID_INPUT",
+            "invalid_input",
             "Request body must be a JSON object."
         )
 
@@ -207,16 +207,16 @@ def login():
 
     # 4. Validate email and password
     if not isinstance(email, str):
-        raise ApiError(400, "INVALID_INPUT", "Email must be a string.")
+        raise ApiError(400, "invalid_input", "Email must be a string.")
 
     if not isinstance(password, str):
-        raise ApiError(400, "INVALID_INPUT", "Password must be a string.")
+        raise ApiError(400, "invalid_input", "Password must be a string.")
 
     # 5. Normalize email
     email = email.strip().lower()
 
     if not email:
-        raise ApiError(400, "INVALID_INPUT", "Email is required.")
+        raise ApiError(400, "invalid_input", "Email is required.")
 
     # 6. Get database connection
     conn = get_db()
@@ -238,7 +238,7 @@ def login():
     ):
         raise ApiError(
             401,
-            "INVALID_CREDENTIALS",
+            "invalid_credentials",
             "Invalid email or password."
         )
 
@@ -276,7 +276,7 @@ def me():
     if user_id is None:
         raise ApiError(
             401,
-            "UNAUTHORIZED",
+            "unauthorized",
             "Authentication required."
         )
 
@@ -299,7 +299,7 @@ def me():
         session.clear()
         raise ApiError(
             401,
-            "UNAUTHORIZED",
+            "unauthorized",
             "Authentication required."
         )
 
