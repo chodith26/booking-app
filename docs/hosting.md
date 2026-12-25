@@ -20,4 +20,18 @@ Last checked: 25 December 2026
 
 ## Deployment measurements
 
-To be completed after deployment.
+### Health-check timings
+
+Date: 25 December 2026
+
+| Test | Response time | Result |
+|---|---:|---|
+| Warm check 1 | 0.498 seconds | HTTP 200 |
+| Warm check 2 | 0.354 seconds | HTTP 200 |
+| First request after 20+ minutes idle | 1.375 seconds | Connection closed unexpectedly |
+| Retry after idle | 13.911 seconds | Timing captured; response body not captured |
+| Recovery verification | Not timed | HTTP 200, database ok |
+
+The first request after inactivity failed with an unexpected connection closure.
+A subsequent retry took 13.911 seconds. A separate health check confirmed
+that both the API and database had recovered successfully.
