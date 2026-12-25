@@ -1,21 +1,28 @@
 from flask import g
 import pg8000.dbapi
+import ssl
 from backend.config import (
     DB_HOST,
     DB_PORT,
     DB_NAME,
     DB_USER,
-    DB_PASSWORD
+    DB_PASSWORD,
+    DB_SSL
 )
 
 def connect():
-    conn = pg8000.dbapi.connect(
-        user=DB_USER,
-        password=DB_PASSWORD,
-        host=DB_HOST,
-        port=DB_PORT,
-        database=DB_NAME
-    )
+    connection_args = {
+        "user": DB_USER,
+        "password": DB_PASSWORD,
+        "host": DB_HOST,
+        "port": DB_PORT,
+        "database": DB_NAME
+    }
+
+    if DB_SSL == "1":
+        connection_args["ssl_context"] = ssl.create_default_context()
+
+    conn = pg8000.dbapi.connect(**connection_args)
     return conn
 
 def get_db():
@@ -65,4 +72,3 @@ def execute(conn, sql, params=()):
         return cur.rowcount
     finally:
         cur.close()
-

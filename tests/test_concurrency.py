@@ -8,8 +8,9 @@ from threading import Barrier
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import uuid
+import os
 
-BASE_URL = "http://127.0.0.1:5000"
+BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:5000").rstrip("/")
 IST = ZoneInfo("Asia/Kolkata")
 
 N = 15
