@@ -1,57 +1,65 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "./auth.jsx";
 
 function App() {
-  const [health, setHealth] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+    const { user, status, error, retrySession } = useAuth();
+    const [slow, setSlow] = useState(false);
 
-  useEffect(() => {
-    let ignore = false;
-
-    async function fetchHealth() {
-      try {
-        const response = await fetch("/api/health");
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+    // Show a wake-up message if loading takes more than 4 seconds
+    useEffect(() => {
+        if (status !== "loading") {
+            setSlow(false);
+            return;
         }
 
-        const data = await response.json();
+        const timer = setTimeout(() => {
+            setSlow(true);
+        }, 4000);
 
-        if (!ignore) {
-          setHealth(data);
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(err.message);
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
+        return () => clearTimeout(timer);
+    }, [status]);
+
+    // Loading state
+    if (status === "loading") {
+        return (
+            <main>
+                <p>Checking session...</p>
+
+                {slow && (
+                    <p>
+                        Waking up the free server.
+                        The first load can take up to a minute.
+                    </p>
+                )}
+            </main>
+        );
     }
 
-    fetchHealth();
+    // Server unavailable state
+    if (status === "unavailable") {
+        return (
+            <main>
+                <p>Cannot reach the server.</p>
 
-    return () => {
-      ignore = true;
-    };
-  }, []);
+                {error && <p>{error.message}</p>}
 
-  return (
-    <div>
-      <h1>Booking System</h1>
+                <button onClick={retrySession}>
+                    Try again
+                </button>
+            </main>
+        );
+    }
 
-      {loading && <p>Loading...</p>}
-
-      {!loading && error && <p>Error: {error}</p>}
-
-      {!loading && !error && (
-        <pre>{JSON.stringify(health, null, 2)}</pre>
-      )}
-    </div>
-  );
+    // Ready state
+    return (
+        <main>
+            {user ? (
+                <p>Welcome, {user.name}!</p>
+            ) : (
+                <p>Not logged in.</p>
+            )}
+        </main>
+    );
 }
 
 export default App;
