@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
 
-export default function LoginForm({ onSwitchToRegister }) {
+export default function LoginForm() {
   const { login } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -54,6 +54,7 @@ export default function LoginForm({ onSwitchToRegister }) {
 
     try {
       await login(email, password);
+      // App.jsx will handle the redirect.
     } catch (error) {
       if (error.status === 401) {
         setServerError("Wrong email or password");
@@ -141,12 +142,7 @@ export default function LoginForm({ onSwitchToRegister }) {
 
       <p>
         Don't have an account?{" "}
-        <button
-          type="button"
-          onClick={onSwitchToRegister}
-        >
-          Register
-        </button>
+        <a href="#/register">Register</a>
       </p>
     </form>
   );

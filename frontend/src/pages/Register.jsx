@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
 
-export default function RegisterForm({ onSwitchToLogin }) {
+export default function RegisterForm() {
   const { register } = useAuth();
 
   const [name, setName] = useState("");
@@ -15,7 +15,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Validation functions
   function validateName(value) {
     if (value.length < 1 || value.length > 60) {
       return "Name must be between 1 and 60 characters.";
@@ -37,7 +36,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
     return "";
   }
 
-  // Blur validation
   function handleNameBlur() {
     setNameError(validateName(name));
   }
@@ -50,7 +48,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
     setPasswordError(validatePassword(password));
   }
 
-  // Submit registration form
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -64,7 +61,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
     setEmailError(nextEmailError);
     setPasswordError(nextPasswordError);
 
-    // Stop if validation fails
     if (nextNameError || nextEmailError || nextPasswordError) {
       return;
     }
@@ -73,6 +69,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
 
     try {
       await register(name, email, password);
+      // App.jsx will handle the redirect.
     } catch (error) {
       if (error.status === 409 && error.code === "email_taken") {
         setEmailError("An account with this email already exists.");
@@ -104,7 +101,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
         </p>
       )}
 
-      {/* Name */}
       <div>
         <label htmlFor="name">Name</label>
 
@@ -130,7 +126,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
         )}
       </div>
 
-      {/* Email */}
       <div>
         <label htmlFor="email">Email</label>
 
@@ -156,7 +151,6 @@ export default function RegisterForm({ onSwitchToLogin }) {
         )}
       </div>
 
-      {/* Password */}
       <div>
         <label htmlFor="password">Password</label>
 
@@ -188,12 +182,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
 
       <p>
         Already have an account?{" "}
-        <button
-          type="button"
-          onClick={onSwitchToLogin}
-        >
-          Log in
-        </button>
+        <a href="#/login">Log in</a>
       </p>
     </form>
   );
