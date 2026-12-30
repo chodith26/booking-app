@@ -79,6 +79,10 @@ function listResources() {
     return request("GET", "/api/resources");
 }
 
+function getResource(resourceId) {
+    return request("GET", `/api/resources/${resourceId}`);
+}
+
 function getAvailability(resourceId, date) {
     return request(
         "GET",
@@ -108,6 +112,7 @@ export {
     logout,
     me,
     listResources,
+    getResource,
     getAvailability,
     createBooking,
     myBookings,

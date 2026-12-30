@@ -5,6 +5,7 @@ import LoginForm from "./pages/Login.jsx";
 import RegisterForm from "./pages/Register.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Resources from "./pages/Resources.jsx";
+import ResourceDetail from "./pages/ResourceDetail.jsx";
 
 const protectedPages = [
   "Resources",
@@ -170,13 +171,7 @@ function App() {
         return <Resources />;
 
       case "ResourceDetail":
-        return (
-          <main>
-            <h2>Resource Details</h2>
-            <p>Resource ID: {route.params.id}</p>
-            <p>Resource details will be implemented soon.</p>
-          </main>
-        );
+       return <ResourceDetail />;
 
       case "MyBookings":
         return (
