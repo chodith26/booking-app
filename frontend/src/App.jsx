@@ -4,6 +4,7 @@ import { useRoute } from "./router.js";
 import LoginForm from "./pages/Login.jsx";
 import RegisterForm from "./pages/Register.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Resources from "./pages/Resources.jsx";
 
 const protectedPages = [
   "Resources",
@@ -166,12 +167,7 @@ function App() {
         return <RegisterForm />;
 
       case "Resources":
-        return (
-          <main>
-            <h2>Resources</h2>
-            <p>Resource listing will be implemented soon.</p>
-          </main>
-        );
+        return <Resources />;
 
       case "ResourceDetail":
         return (
