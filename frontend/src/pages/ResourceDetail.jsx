@@ -2,8 +2,9 @@
 import { useEffect } from "react";
 import { useApi } from "../lib/hooks.js";
 import { getResource, getAvailability } from "../api.js";
-import { formatTime, todayIST, addDays, fmtRange } from "../lib/time.js";
+import { formatTime, todayIST, addDays } from "../lib/time.js";
 import { useRoute, navigate } from "../router.js";
+import SlotGrid from "../components/SlotGrid.jsx";
 
 function isValidDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -95,7 +96,9 @@ export default function ResourceDetail() {
             <article className="resource-card">
                 <h2>{resource.name}</h2>
 
-                <p><strong>Type:</strong> {resource.kind}</p>
+                <p>
+                    <strong>Type:</strong> {resource.kind}
+                </p>
 
                 <p>{resource.description}</p>
 
@@ -140,41 +143,40 @@ export default function ResourceDetail() {
                     </button>
                 </div>
 
-                {availabilityLoading && (
-                    <p>Loading availability...</p>
+                {availabilityLoading && !availability && (
+                    <p>Loading slots...</p>
                 )}
 
                 {availabilityError && (
                     <div>
-                        <p>Could not load availability: {availabilityError.message}</p>
-                        <button onClick={reloadAvailability}>Retry</button>
+                        <p>
+                            Could not load availability: {availabilityError.message}
+                        </p>
+
+                        <button onClick={reloadAvailability}>
+                            Retry
+                        </button>
                     </div>
                 )}
 
-                {!availabilityLoading &&
-                    !availabilityError &&
-                    availability && (
-                        <div>
-                            <h3>Available slots</h3>
+                {availability && !availabilityError && (
+                    <div>
+                        {availabilityLoading && (
+                            <p>Updating slots...</p>
+                        )}
 
+                        <div
+                            className={availabilityLoading ? "slots-dimmed" : ""}
+                            aria-busy={availabilityLoading}
+                        >
                             {availability.slots.length === 0 ? (
                                 <p>No slots available for this date.</p>
                             ) : (
-                                availability.slots.map((slot, index) => (
-                                    <article key={index}>
-                                        <p>
-                                            {fmtRange(slot.start, slot.end)}
-                                        </p>
-                                        <p>Status: {slot.state}</p>
-
-                                        {slot.mine && (
-                                            <p>Your booking</p>
-                                        )}
-                                    </article>
-                                ))
+                                <SlotGrid slots={availability.slots} />
                             )}
                         </div>
-                    )}
+                    </div>
+                )}
             </section>
         </main>
     );

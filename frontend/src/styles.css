@@ -1,0 +1,62 @@
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(150px, 1fr)
+    );
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.slot-button {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.slot-button.free {
+    background: #dcfce7;
+    border-color: #16a34a;
+}
+
+.slot-button.mine {
+    background: #dbeafe;
+    border-color: #2563eb;
+}
+
+.slot-button.booked {
+    background: #fee2e2;
+    border-color: #dc2626;
+    cursor: not-allowed;
+}
+
+.slot-button.past {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.slot-button:disabled {
+    opacity: 0.7;
+}
+
+.slot-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.slot-legend span {
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.slots-dimmed {
+    opacity: 0.45;
+    pointer-events: none;
+}
