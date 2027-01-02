@@ -92,7 +92,7 @@ export default function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <h2>Create Account</h2>
 
       {serverError && (

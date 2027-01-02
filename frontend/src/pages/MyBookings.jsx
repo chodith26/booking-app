@@ -28,9 +28,6 @@ export default function MyBookings() {
         setClearMessage("");
         setClearError("");
         
-        console.log("Booking start:", bookings[0]?.starts_at);
-        console.log("Current time:", new Date().toISOString());
-
         const upcomingBookings = data.bookings.filter(booking =>
             booking.status === "confirmed" &&
             new Date(booking.starts_at).getTime() > Date.now()
@@ -84,7 +81,7 @@ export default function MyBookings() {
             <h2>My Bookings</h2>
 
             {isDemoUser && (
-                <section>
+                <section className="demo-info">
                     <h3>Demo Account</h3>
                     <p>
                         You can clear your upcoming demo bookings
@@ -113,32 +110,34 @@ export default function MyBookings() {
             {bookings.length === 0 ? (
                 <p>You have no bookings yet.</p>
             ) : (
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Booking ID</th>
-                            <th>Resource</th>
-                            <th>Time</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {bookings.map(booking => (
-                            <tr key={booking.id}>
-                                <td>{booking.id}</td>
-                                <td>{booking.resource_name}</td>
-                                <td>
-                                    {fmtRange(
-                                        booking.starts_at,
-                                        booking.ends_at
-                                    )}
-                                </td>
-                                <td>{booking.status}</td>
+                <div className="table-container">    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Resource</th>
+                                <th>Time</th>
+                                <th>Status</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            {bookings.map(booking => (
+                                <tr key={booking.id}>
+                                    <td>{booking.id}</td>
+                                    <td>{booking.resource_name}</td>
+                                    <td>
+                                        {fmtRange(
+                                            booking.starts_at,
+                                            booking.ends_at
+                                        )}
+                                    </td>
+                                    <td>{booking.status}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
         </main>
     );

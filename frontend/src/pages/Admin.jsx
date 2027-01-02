@@ -41,37 +41,38 @@ export default function Admin() {
             {data.bookings.length === 200 && (
                 <p>Showing the latest 200 bookings.</p>
             )}
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Booking ID</th>
-                        <th>User Name</th>
-                        <th>Email</th>
-                        <th>Resource</th>
-                        <th>Time</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {data.bookings.map((booking) => (
-                        <tr key={booking.id}>
-                            <td>{booking.id}</td>
-                            <td>{booking.user_name}</td>
-                            <td>{booking.user_email}</td>
-                            <td>{booking.resource_name}</td>
-                            <td>
-                                {fmtRange(
-                                    booking.starts_at,
-                                    booking.ends_at
-                                )}
-                            </td>
-                            <td>{booking.status}</td>
+            <div className="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>User Name</th>
+                            <th>Email</th>
+                            <th>Resource</th>
+                            <th>Time</th>
+                            <th>Status</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody>
+                        {data.bookings.map((booking) => (
+                            <tr key={booking.id}>
+                                <td>{booking.id}</td>
+                                <td>{booking.user_name}</td>
+                                <td>{booking.user_email}</td>
+                                <td>{booking.resource_name}</td>
+                                <td>
+                                    {fmtRange(
+                                        booking.starts_at,
+                                        booking.ends_at
+                                    )}
+                                </td>
+                                <td>{booking.status}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </section>
     );
 }

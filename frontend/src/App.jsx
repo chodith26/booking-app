@@ -187,70 +187,62 @@ function App() {
   }
 
   return (
-    <>
-      {/* Navigation is available only to logged-in users. */}
-      {user && (
-        <nav aria-label="Main navigation">
-          <a
-            href="#/"
-            aria-current={
-              route.path === "/" || route.path.startsWith("/resources/")
-                ? "page"
-                : undefined
-            }
-          >
-            Resources
-          </a>
+      <div className="app-shell">
+          {/* Navigation is available only to logged-in users. */}
+          {user && (
+              <nav className="app-nav" aria-label="Main navigation">
+                  <a
+                      href="#/"
+                      aria-current={
+                          route.path === "/" || route.path.startsWith("/resources/")
+                              ? "page"
+                              : undefined
+                      }
+                  >
+                      Resources
+                  </a>
 
-          {" | "}
+                  <a
+                      href="#/my-bookings"
+                      aria-current={
+                          route.path === "/my-bookings" ? "page" : undefined
+                      }
+                  >
+                      My Bookings
+                  </a>
 
-          <a
-            href="#/my-bookings"
-            aria-current={
-              route.path === "/my-bookings" ? "page" : undefined
-            }
-          >
-            My Bookings
-          </a>
+                  {user.role === "admin" && (
+                      <a
+                          href="#/admin"
+                          aria-current={
+                              route.path === "/admin" ? "page" : undefined
+                          }
+                      >
+                          Admin
+                      </a>
+                  )}
 
-          {" | "}
+                  <span>Welcome, {user.name}</span>
 
-          {user.role === "admin" && (
-            <>
-              <a
-                href="#/admin"
-                aria-current={
-                  route.path === "/admin" ? "page" : undefined
-                }
-              >
-                Admin
-              </a>
-
-              {" | "}
-            </>
+                  <button
+                      onClick={handleLogout}
+                      disabled={loggingOut}
+                  >
+                      {loggingOut ? "Signing out..." : "Logout"}
+                  </button>
+              </nav>
           )}
 
-          <span>Welcome, {user.name}</span>
+          {user && logoutError && (
+              <p role="alert" className="logout-error">
+                  {logoutError}
+              </p>
+          )}
 
-          {" | "}
-
-          <button
-            onClick={handleLogout}
-            disabled={loggingOut}
-          >
-            {loggingOut ? "Signing out..." : "Logout"}
-          </button>
-        </nav>
-      )}
-
-      {user && logoutError && (
-        <p role="alert" style={{ color: "red" }}>
-          {logoutError}
-        </p>
-      )}
-
-      {renderPage()}
-    </>
+          <div className="page-container">
+              {renderPage()}
+          </div>
+      </div>
   );
 }
 

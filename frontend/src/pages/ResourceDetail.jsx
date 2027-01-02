@@ -218,7 +218,7 @@ export default function ResourceDetail() {
                     onChange={event => changeDate(event.target.value)}
                 />
 
-                <div>
+                <div className="date-navigation">
                     <button
                         disabled={selectedDate <= today}
                         onClick={() =>
@@ -238,60 +238,67 @@ export default function ResourceDetail() {
                     </button>
                 </div>
 
-                {availabilityLoading && !availability && (
-                    <p>Loading slots...</p>
-                )}
-
-                {availabilityError && (
-                    <div>
-                        <p>
-                            Could not load availability:{" "}
-                            {availabilityError.message}
-                        </p>
-
-                        <button onClick={reloadAvailability}>
-                            Retry
-                        </button>
-                    </div>
-                )}
-
-                {availability && !availabilityError && (
-                    <div>
-                        {availabilityLoading && (
-                            <p>Updating slots...</p>
+                <div className="booking-layout">
+                    <div className="availability-content">
+                        {availabilityLoading && !availability && (
+                            <p>Loading slots...</p>
                         )}
 
-                        <div
-                            className={
-                                availabilityLoading ? "slots-dimmed" : ""
-                            }
-                            aria-busy={availabilityLoading}
-                        >
-                            {availability.slots.length === 0 ? (
-                                <p>No slots available for this date.</p>
-                            ) : (
-                                <SlotGrid
-                                    slots={availability.slots}
-                                    onSlotClick={handleSlotClick}
-                                    selectedStart={selectedStart}
-                                    selectedEnd={selectedEnd}
-                                />
-                            )}
-                        </div>
+                        {availabilityError && (
+                            <div>
+                                <p>
+                                    Could not load availability:{" "}
+                                    {availabilityError.message}
+                                </p>
+
+                                <button onClick={reloadAvailability}>
+                                    Retry
+                                </button>
+                            </div>
+                        )}
+
+                        {availability && !availabilityError && (
+                            <div>
+                                {availabilityLoading && (
+                                    <p>Updating slots...</p>
+                                )}
+
+                                <div
+                                    className={
+                                        availabilityLoading ? "slots-dimmed" : ""
+                                    }
+                                    aria-busy={availabilityLoading}
+                                >
+                                    {availability.slots.length === 0 ? (
+                                        <p>No slots available for this date.</p>
+                                    ) : (
+                                        <SlotGrid
+                                            slots={availability.slots}
+                                            onSlotClick={handleSlotClick}
+                                            selectedStart={selectedStart}
+                                            selectedEnd={selectedEnd}
+                                        />
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
-                )}
 
-                {bookingMessage && (
-                    <p role="status">{bookingMessage}</p>
-                )}
+                    <aside className="booking-panel-container">
+                        {bookingMessage && (
+                            <p role="status">{bookingMessage}</p>
+                        )}
 
-                <BookingPanel
-                    selectedStart={selectedStart}
-                    selectedEnd={selectedEnd}
-                    submitting={submitting}
-                    onSubmit={handleBooking}
-                />
+                        <BookingPanel
+                            selectedStart={selectedStart}
+                            selectedEnd={selectedEnd}
+                            submitting={submitting}
+                            onSubmit={handleBooking}
+                        />
+                    </aside>
+                </div>
             </section>
+
         </main>
     );
 }

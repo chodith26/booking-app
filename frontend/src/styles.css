@@ -1,41 +1,84 @@
+:root {
+    /* Colors */
+    --color-primary: #2563eb;
+    --color-primary-dark: #1d4ed8;
+
+    --color-background: #f8fafc;
+    --color-surface: #ffffff;
+    --color-text: #1e293b;
+    --color-muted: #64748b;
+    --color-border: #cbd5e1;
+
+    /* Slot states */
+    --color-free: #dcfce7;
+    --color-free-border: #16a34a;
+
+    --color-mine: #dbeafe;
+    --color-mine-border: #2563eb;
+
+    --color-booked: #fee2e2;
+    --color-booked-border: #dc2626;
+
+    --color-past: #e5e7eb;
+    --color-past-border: #9ca3af;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+
+    /* Typography */
+    --font-small: 14px;
+    --font-normal: 16px;
+    --font-large: 20px;
+    --font-heading: 28px;
+
+    /* Border radius */
+    --radius-small: 6px;
+    --radius-medium: 8px;
+    --radius-large: 12px;
+}
 
 .slot-grid {
     display: grid;
     grid-template-columns: repeat(
         auto-fill,
-        minmax(150px, 1fr)
+        minmax(88px, 1fr)
     );
-    gap: 12px;
-    margin: 20px 0;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
 }
 
 .slot-button {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    padding: var(--space-2);
+    min-height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--font-normal);
 }
 
 .slot-button.free {
-    background: #dcfce7;
-    border-color: #16a34a;
+    background: var(--color-free);
+    border-color: var(--color-free-border);
 }
 
 .slot-button.mine {
-    background: #dbeafe;
-    border-color: #2563eb;
+    background: var(--color-mine);
+    border-color: var(--color-mine-border);
 }
 
 .slot-button.booked {
-    background: #fee2e2;
-    border-color: #dc2626;
+    background: var(--color-booked);
+    border-color: var(--color-booked-border);
     cursor: not-allowed;
 }
 
 .slot-button.past {
-    background: #e5e7eb;
-    border-color: #9ca3af;
+    background: var(--color-past);
+    border-color: var(--color-past-border);
     cursor: not-allowed;
 }
 
@@ -46,14 +89,14 @@
 .slot-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
-    margin: 16px 0;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
 }
 
 .slot-legend span {
-    padding: 6px 10px;
-    border-radius: 5px;
-    font-size: 13px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-small);
+    font-size: var(--font-small);
 }
 
 .slots-dimmed {
@@ -62,7 +105,281 @@
 }
 
 .slot-button.selected {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--color-primary-dark);
     outline-offset: 2px;
     font-weight: bold;
+}
+
+/* Global page styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+/* Main application wrapper */
+.app-shell {
+    min-height: 100vh;
+}
+
+/* Page container */
+.page-container {
+    width: calc(100% - 32px);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-3) 0;
+}
+
+/* Navigation */
+.app-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.app-nav a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.app-nav a[aria-current="page"] {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+
+.app-nav span {
+    color: var(--color-muted);
+}
+
+.app-nav button {
+    margin-left: auto;
+}
+
+.logout-error {
+    color: #dc2626;
+    padding: 0 var(--space-3);
+}
+
+/* Wider screens */
+@media (min-width: 768px) {
+    .page-container {
+        padding: var(--space-5) 0;
+    }
+
+    .app-nav {
+        padding-left: max(var(--space-3), calc((100% - 1200px) / 2));
+        padding-right: max(var(--space-3), calc((100% - 1200px) / 2));
+    }
+}
+
+/* Mobile-first booking layout */
+.booking-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+}
+
+.availability-content {
+    min-width: 0;
+}
+
+.booking-panel-container {
+    min-width: 0;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+}
+
+/* Wider screens */
+@media (min-width: 1024px) {
+    .booking-layout {
+        grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+        align-items: start;
+    }
+}
+
+/* Responsive tables */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: var(--space-3) 0;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-container th,
+.table-container td {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table-container th {
+    background: var(--color-past);
+}
+
+.booking-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.booking-panel h2 {
+    margin-top: 0;
+    font-size: var(--font-large);
+}
+
+.booking-panel p {
+    margin: var(--space-1) 0;
+    overflow-wrap: anywhere;
+}
+
+button {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-medium);
+    background: var(--color-primary);
+    color: white;
+    font-size: var(--font-normal);
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: var(--color-primary-dark);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--font-normal);
+    font-family: inherit;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.resource-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.resource-card {
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    min-width: 0;
+}
+
+.resource-card h3 {
+    margin-top: 0;
+    font-size: var(--font-large);
+}
+
+.resource-card p {
+    overflow-wrap: anywhere;
+}
+
+.resource-card a {
+    display: inline-block;
+    margin-top: var(--space-2);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.demo-info {
+    padding: var(--space-3);
+    margin: var(--space-3) 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+}
+
+@media (min-width: 768px) {
+    .resource-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.auth-form {
+    width: 100%;
+    max-width: 440px;
+    margin: var(--space-4) auto;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+}
+
+.auth-form h2 {
+    margin-top: 0;
+}
+
+.auth-form > div {
+    margin-bottom: var(--space-3);
+}
+
+.auth-form label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-weight: 600;
+}
+
+.auth-form button {
+    margin: var(--space-1) var(--space-1) var(--space-1) 0;
+}
+
+.auth-form p[role="alert"] {
+    color: #dc2626;
+    overflow-wrap: anywhere;
+}
+
+.auth-form input[aria-invalid="true"] {
+    border-color: #dc2626;
 }
