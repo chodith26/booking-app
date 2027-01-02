@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
 
+// TODO: demo admin: Phase 3 Day 39
+const DEMO_EMAIL = "demo@example.com";
+const DEMO_PASSWORD = "demo-user-123";
+
 export default function LoginForm() {
   const { login } = useAuth();
 
@@ -12,6 +16,9 @@ export default function LoginForm() {
   const [serverError, setServerError] = useState("");
 
   const [loading, setLoading] = useState(false);
+
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState("");
 
   function validateEmail(value) {
     if (!value.includes("@")) {
@@ -74,6 +81,36 @@ export default function LoginForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleDemoLogin() {
+      setDemoError("");
+      setDemoLoading(true);
+
+      try {
+          await login(DEMO_EMAIL, DEMO_PASSWORD);
+          // App.jsx will handle the redirect.
+      } catch (error) {
+          if (error.status === 401) {
+              setDemoError(
+                  "Demo login failed. Please check the seeded credentials."
+              );
+          } else if (
+              error.code === "network" ||
+              error.status === 0 ||
+              error.status === 502
+          ) {
+              setDemoError(
+                  "Cannot connect to the server. Please try again."
+              );
+          } else {
+              setDemoError(
+                  "Something went wrong with demo login. Please try again."
+              );
+          }
+      } finally {
+          setDemoLoading(false);
+      }
   }
 
   return (
@@ -139,6 +176,24 @@ export default function LoginForm() {
       <button type="submit" disabled={loading}>
         {loading ? "Signing in..." : "Log in"}
       </button>
+      
+      <button
+          type="button"
+          onClick={handleDemoLogin}
+          disabled={loading || demoLoading}
+      >
+          {demoLoading ? "Signing in..." : "Try demo user"}
+      </button>
+
+      {demoError && (
+          <p role="alert" style={{ color: "red" }}>
+              {demoError}
+          </p>
+      )}
+
+      <p>Demo credentials:</p>
+      <p>Email: {DEMO_EMAIL}</p>
+      <p>Password: {DEMO_PASSWORD}</p>
 
       <p>
         Don't have an account?{" "}

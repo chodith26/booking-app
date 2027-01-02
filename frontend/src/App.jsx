@@ -7,6 +7,7 @@ import NotFound from "./pages/NotFound.jsx";
 import Resources from "./pages/Resources.jsx";
 import ResourceDetail from "./pages/ResourceDetail.jsx";
 import Admin from "./pages/Admin.jsx";
+import MyBookings from "./pages/MyBookings.jsx";
 
 const protectedPages = [
   "Resources",
@@ -172,15 +173,10 @@ function App() {
         return <Resources />;
 
       case "ResourceDetail":
-       return <ResourceDetail />;
+        return <ResourceDetail />;
 
       case "MyBookings":
-        return (
-          <main>
-            <h2>My Bookings</h2>
-            <p>Your bookings page will be implemented soon.</p>
-          </main>
-        );
+        return <MyBookings />;
 
       case "Admin":
         return <Admin />;
