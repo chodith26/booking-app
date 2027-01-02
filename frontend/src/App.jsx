@@ -6,6 +6,7 @@ import RegisterForm from "./pages/Register.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Resources from "./pages/Resources.jsx";
 import ResourceDetail from "./pages/ResourceDetail.jsx";
+import Admin from "./pages/Admin.jsx";
 
 const protectedPages = [
   "Resources",
@@ -182,12 +183,7 @@ function App() {
         );
 
       case "Admin":
-        return (
-          <main>
-            <h2>Admin Dashboard</h2>
-            <p>The admin page will be implemented soon.</p>
-          </main>
-        );
+        return <Admin />;
 
       default:
         return <NotFound />;
