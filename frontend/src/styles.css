@@ -60,3 +60,9 @@
     opacity: 0.45;
     pointer-events: none;
 }
+
+.slot-button.selected {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+    font-weight: bold;
+}

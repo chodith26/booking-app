@@ -3,17 +3,27 @@ import { fmtRange } from "../lib/time.js";
 
 function getSlotClass(slot) {
     if (slot.state === "booked") {
-        if (slot.mine) {
-            return "mine";
-        } else {
-            return "booked";
-        }
+        if (slot.mine) return "mine";
+        return "booked";
     }
 
     return slot.state;
 }
 
-export default function SlotGrid({ slots }) {
+export default function SlotGrid({
+    slots,
+    onSlotClick,
+    selectedStart,
+    selectedEnd
+}) {
+    const startIndex = selectedStart
+        ? slots.findIndex(slot => slot.start === selectedStart.start)
+        : -1;
+
+    const endIndex = selectedEnd
+        ? slots.findIndex(slot => slot.start === selectedEnd.start)
+        : -1;
+
     return (
         <>
             <div className="slot-grid">
@@ -25,12 +35,25 @@ export default function SlotGrid({ slots }) {
                         slot.state === "booked" ||
                         slot.state === "past";
 
+                    const isSelected =
+                        startIndex !== -1 &&
+                        endIndex !== -1 &&
+                        index >= startIndex &&
+                        index <= endIndex;
+
                     return (
                         <button
-                            key={index}
-                            className={`slot-button ${slotClass}`}
+                            key={slot.start}
+                            type="button"
+                            className={`slot-button ${slotClass} ${
+                                isSelected ? "selected" : ""
+                            }`}
                             disabled={disabled}
-                            aria-label={`${timeLabel}, ${slotClass}`}
+                            onClick={() => onSlotClick(slot)}
+                            aria-label={`${timeLabel}, ${
+                                isSelected ? "selected" : slotClass
+                            }`}
+                            aria-pressed={isSelected}
                         >
                             {timeLabel}
                         </button>

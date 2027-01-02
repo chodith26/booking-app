@@ -1,10 +1,13 @@
-
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useApi } from "../lib/hooks.js";
-import { getResource, getAvailability } from "../api.js";
 import { formatTime, todayIST, addDays } from "../lib/time.js";
 import { useRoute, navigate } from "../router.js";
 import SlotGrid from "../components/SlotGrid.jsx";
+import { getResource, getAvailability, createBooking } from "../api.js";
+import BookingPanel from "../components/BookingPanel.jsx";
+
+// Frontend convenience limit; the server remains the authority.
+const MAX_SLOTS = 4;
 
 function isValidDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -52,6 +55,17 @@ export default function ResourceDetail() {
         reload: reloadAvailability
     } = useApi(getAvailability, resourceId, selectedDate);
 
+    const [selectedStart, setSelectedStart] = useState(null);
+    const [selectedEnd, setSelectedEnd] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [bookingMessage, setBookingMessage] = useState("");
+    
+    // Clear selection whenever resource or date changes.
+    useEffect(() => {
+        setSelectedStart(null);
+        setSelectedEnd(null);
+    }, [resourceId, selectedDate]);
+
     // Replace invalid or out-of-range URL dates with today.
     useEffect(() => {
         if (rawDate && !validDate) {
@@ -61,6 +75,87 @@ export default function ResourceDetail() {
 
     function changeDate(date) {
         navigate(`/resources/${resourceId}?date=${date}`);
+    }
+
+    function handleSlotClick(slot) {
+        if (!availability || availabilityLoading) {
+            return;
+        }
+
+        const slots = availability.slots;
+
+        const clickedIndex = slots.findIndex(
+            item => item.start === slot.start
+        );
+
+        if (clickedIndex === -1 || slot.state !== "free") {
+            return;
+        }
+
+        // First click: select one slot.
+        if (!selectedStart || !selectedEnd) {
+            setSelectedStart(slot);
+            setSelectedEnd(slot);
+            return;
+        }
+
+        const startIndex = slots.findIndex(
+            item => item.start === selectedStart.start
+        );
+
+        const endIndex = slots.findIndex(
+            item => item.start === selectedEnd.start
+        );
+
+        // Clicking inside or before the current selection resets it.
+        if (clickedIndex <= endIndex) {
+            setSelectedStart(slot);
+            setSelectedEnd(slot);
+            return;
+        }
+
+        // Get every slot from the selected start through the clicked slot.
+        const selectedSlots = slots.slice(startIndex, clickedIndex + 1);
+
+        // Prevent ranges that cross booked or past slots.
+        const allFree = selectedSlots.every(
+            item => item.state === "free"
+        );
+
+        // Prevent selecting more than the allowed four slots.
+        if (!allFree || selectedSlots.length > MAX_SLOTS) {
+            return;
+        }
+
+        setSelectedEnd(slot);
+    }
+
+    async function handleBooking() {
+        if (submitting) return;
+
+        if (!selectedStart || !selectedEnd) return;
+
+        setSubmitting(true);
+        setBookingMessage("");
+
+        try {
+            await createBooking({
+                resource_id: resourceId,
+                start: selectedStart.start,
+                end: selectedEnd.end
+            });
+
+            setBookingMessage("Booking successful!");
+
+            setSelectedStart(null);
+            setSelectedEnd(null);
+
+            reloadAvailability();
+        } catch (err) {
+            setBookingMessage(err.message);
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -120,7 +215,7 @@ export default function ResourceDetail() {
                     min={today}
                     max={maxDate}
                     value={selectedDate}
-                    onChange={(event) => changeDate(event.target.value)}
+                    onChange={event => changeDate(event.target.value)}
                 />
 
                 <div>
@@ -150,7 +245,8 @@ export default function ResourceDetail() {
                 {availabilityError && (
                     <div>
                         <p>
-                            Could not load availability: {availabilityError.message}
+                            Could not load availability:{" "}
+                            {availabilityError.message}
                         </p>
 
                         <button onClick={reloadAvailability}>
@@ -166,17 +262,35 @@ export default function ResourceDetail() {
                         )}
 
                         <div
-                            className={availabilityLoading ? "slots-dimmed" : ""}
+                            className={
+                                availabilityLoading ? "slots-dimmed" : ""
+                            }
                             aria-busy={availabilityLoading}
                         >
                             {availability.slots.length === 0 ? (
                                 <p>No slots available for this date.</p>
                             ) : (
-                                <SlotGrid slots={availability.slots} />
+                                <SlotGrid
+                                    slots={availability.slots}
+                                    onSlotClick={handleSlotClick}
+                                    selectedStart={selectedStart}
+                                    selectedEnd={selectedEnd}
+                                />
                             )}
                         </div>
                     </div>
                 )}
+
+                {bookingMessage && (
+                    <p role="status">{bookingMessage}</p>
+                )}
+
+                <BookingPanel
+                    selectedStart={selectedStart}
+                    selectedEnd={selectedEnd}
+                    submitting={submitting}
+                    onSubmit={handleBooking}
+                />
             </section>
         </main>
     );
