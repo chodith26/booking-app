@@ -61,7 +61,10 @@ export default function SlotGrid({
                 })}
             </div>
 
-            <div className="slot-legend">
+            <div
+                className="slot-legend"
+                aria-label="Slot availability legend"
+            >
                 <span className="free">Available</span>
                 <span className="mine">Your booking</span>
                 <span className="booked">Booked</span>

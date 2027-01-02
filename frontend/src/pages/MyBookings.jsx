@@ -27,7 +27,7 @@ export default function MyBookings() {
         setClearing(true);
         setClearMessage("");
         setClearError("");
-        
+
         const upcomingBookings = data.bookings.filter(booking =>
             booking.status === "confirmed" &&
             new Date(booking.starts_at).getTime() > Date.now()
@@ -64,7 +64,10 @@ export default function MyBookings() {
             <main>
                 <h2>Could not load your bookings</h2>
                 <p>{error.message}</p>
-                <button onClick={reload}>Retry</button>
+
+                <button type="button" onClick={reload}>
+                    Retry
+                </button>
             </main>
         );
     }
@@ -81,14 +84,19 @@ export default function MyBookings() {
             <h2>My Bookings</h2>
 
             {isDemoUser && (
-                <section className="demo-info">
+                <section
+                    className="demo-info"
+                    aria-busy={clearing}
+                >
                     <h3>Demo Account</h3>
+
                     <p>
                         You can clear your upcoming demo bookings
                         to try booking again.
                     </p>
 
                     <button
+                        type="button"
                         onClick={handleClearDemoBookings}
                         disabled={clearing || upcomingCount === 0}
                     >
@@ -110,14 +118,14 @@ export default function MyBookings() {
             {bookings.length === 0 ? (
                 <p>You have no bookings yet.</p>
             ) : (
-                <div className="table-container">    
-                    <table>
+                <div className="table-container">
+                    <table aria-label="My bookings">
                         <thead>
                             <tr>
-                                <th>Booking ID</th>
-                                <th>Resource</th>
-                                <th>Time</th>
-                                <th>Status</th>
+                                <th scope="col">Booking ID</th>
+                                <th scope="col">Resource</th>
+                                <th scope="col">Time</th>
+                                <th scope="col">Status</th>
                             </tr>
                         </thead>
 

@@ -92,6 +92,7 @@ export default function RegisterForm() {
   }
 
   return (
+   <main>
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <h2>Create Account</h2>
 
@@ -185,5 +186,6 @@ export default function RegisterForm() {
         <a href="#/login">Log in</a>
       </p>
     </form>
+   </main>
   );
 }

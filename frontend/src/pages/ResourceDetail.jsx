@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useApi } from "../lib/hooks.js";
 import { formatTime, todayIST, addDays } from "../lib/time.js";
@@ -59,7 +60,7 @@ export default function ResourceDetail() {
     const [selectedEnd, setSelectedEnd] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [bookingMessage, setBookingMessage] = useState("");
-    
+
     // Clear selection whenever resource or date changes.
     useEffect(() => {
         setSelectedStart(null);
@@ -171,7 +172,9 @@ export default function ResourceDetail() {
             <main>
                 <h2>Could not load resource</h2>
                 <p>{error.message}</p>
-                <button onClick={reload}>Retry</button>
+                <button type="button" onClick={reload}>
+                    Retry
+                </button>
             </main>
         );
     }
@@ -184,7 +187,7 @@ export default function ResourceDetail() {
 
     return (
         <main>
-            <button onClick={() => navigate("/")}>
+            <button type="button" onClick={() => navigate("/")}>
                 Back to resources
             </button>
 
@@ -220,6 +223,7 @@ export default function ResourceDetail() {
 
                 <div className="date-navigation">
                     <button
+                        type="button"
                         disabled={selectedDate <= today}
                         onClick={() =>
                             changeDate(addDays(selectedDate, -1))
@@ -229,6 +233,7 @@ export default function ResourceDetail() {
                     </button>
 
                     <button
+                        type="button"
                         disabled={selectedDate >= maxDate}
                         onClick={() =>
                             changeDate(addDays(selectedDate, 1))
@@ -245,13 +250,16 @@ export default function ResourceDetail() {
                         )}
 
                         {availabilityError && (
-                            <div>
+                            <div role="alert">
                                 <p>
                                     Could not load availability:{" "}
                                     {availabilityError.message}
                                 </p>
 
-                                <button onClick={reloadAvailability}>
+                                <button
+                                    type="button"
+                                    onClick={reloadAvailability}
+                                >
                                     Retry
                                 </button>
                             </div>
@@ -298,7 +306,6 @@ export default function ResourceDetail() {
                     </aside>
                 </div>
             </section>
-
         </main>
     );
 }

@@ -21,30 +21,35 @@ export default function BookingPanel({
         : `${duration} minutes`;
 
     return (
-        <section className="booking-panel">
+        <section
+            className="booking-panel"
+            aria-busy={submitting}
+        >
             <h2>Booking Summary</h2>
 
-            {hasSelection ? (
-                <>
-                    <p>
-                        <strong>Date:</strong>{" "}
-                        {fmtDay(selectedStart.start)}
-                    </p>
+            <div aria-live="polite">
+                {hasSelection ? (
+                    <>
+                        <p>
+                            <strong>Date:</strong>{" "}
+                            {fmtDay(selectedStart.start)}
+                        </p>
 
-                    <p>
-                        <strong>Time:</strong>{" "}
-                        {fmtRange(selectedStart.start, selectedEnd.end)}
-                        {" "}IST
-                    </p>
+                        <p>
+                            <strong>Time:</strong>{" "}
+                            {fmtRange(selectedStart.start, selectedEnd.end)}
+                            {" "}IST
+                        </p>
 
-                    <p>
-                        <strong>Duration:</strong>{" "}
-                        {durationText}
-                    </p>
-                </>
-            ) : (
-                <p>Select an available slot to begin booking.</p>
-            )}
+                        <p>
+                            <strong>Duration:</strong>{" "}
+                            {durationText}
+                        </p>
+                    </>
+                ) : (
+                    <p>Select an available slot to begin booking.</p>
+                )}
+            </div>
 
             <button
                 type="button"

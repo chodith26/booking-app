@@ -1,9 +1,9 @@
+
 import { useApi } from "../lib/hooks.js";
 import { adminBookings } from "../api.js";
 import { fmtRange } from "../lib/time.js";
 
 export default function Admin() {
-
     const {
         data,
         error,
@@ -17,23 +17,35 @@ export default function Admin() {
 
     if (error) {
         if (error.status === 403) {
-            return <p>You do not have access</p>;
+            return (
+                <main>
+                    <p role="alert">You do not have access.</p>
+                </main>
+            );
         }
 
         return (
-            <section>
-                <p>{error.message}</p>
-                <button onClick={reload}>Retry</button>
-            </section>
+            <main>
+                <p role="alert">{error.message}</p>
+
+                <button type="button" onClick={reload}>
+                    Retry
+                </button>
+            </main>
         );
     }
 
     if (!data.bookings || data.bookings.length === 0) {
-        return <p>No bookings found.</p>;
+        return (
+            <main>
+                <h1>Admin Dashboard</h1>
+                <p>No bookings found.</p>
+            </main>
+        );
     }
 
     return (
-        <section>
+        <main>
             <h1>Admin Dashboard</h1>
 
             <h2>All Bookings</h2>
@@ -41,16 +53,17 @@ export default function Admin() {
             {data.bookings.length === 200 && (
                 <p>Showing the latest 200 bookings.</p>
             )}
+
             <div className="table-container">
-                <table>
+                <table aria-label="All bookings">
                     <thead>
                         <tr>
-                            <th>Booking ID</th>
-                            <th>User Name</th>
-                            <th>Email</th>
-                            <th>Resource</th>
-                            <th>Time</th>
-                            <th>Status</th>
+                            <th scope="col">Booking ID</th>
+                            <th scope="col">User Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Resource</th>
+                            <th scope="col">Time</th>
+                            <th scope="col">Status</th>
                         </tr>
                     </thead>
 
@@ -73,6 +86,6 @@ export default function Admin() {
                     </tbody>
                 </table>
             </div>
-        </section>
+        </main>
     );
 }
