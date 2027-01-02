@@ -40,8 +40,40 @@ function AuthProvider({ children }) {
 
     // Check session when AuthProvider mounts
     useEffect(() => {
-        checkSession();
-    }, [checkSession]);
+        let ignore = false;
+
+        async function loadSession() {
+            setStatus("loading");
+            setError(null);
+
+            try {
+                const data = await me();
+
+                if (!ignore) {
+                    setUser(data.user);
+                    setStatus("ready");
+                }
+            } catch (error) {
+                if (!ignore) {
+                    if (error.status === 401) {
+                        setUser(null);
+                        setStatus("ready");
+                        setError(null);
+                    } else {
+                        setUser(null);
+                        setStatus("unavailable");
+                        setError(error);
+                    }
+                }
+            }
+        }
+
+        loadSession();
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
 
     // Login
     async function login(email, password) {
